@@ -1,0 +1,102 @@
+/*
+ * motion-craft: Design Engineering Motion Tokens
+ * Compatible with clean-admin-ui tokens.css (zero hardcoded color values).
+ * Import right after your visual tokens file (e.g., tokens.css / ui.css).
+ */
+
+:root {
+  /* Durations */
+  --motion-fast: 140ms;    /* Press feedback, toggles, OTP focus ring, micro-pulses */
+  --motion-base: 180ms;    /* BlurMorph text/value swap, hover/focus, inline alerts */
+  --motion-layout: 240ms;  /* Segmented pill glide, FLIP list reflow, button width morph */
+  --motion-panel: 280ms;   /* Drawers, popovers, view stage switch, height collapse */
+  --motion-reduced: 100ms; /* Opacity-only fallback under prefers-reduced-motion */
+
+  /* Easing Curves */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);       /* Decelerating crisp arrival */
+  --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);    /* Symmetric state crossfade */
+  --ease-snappy: cubic-bezier(0.2, 0, 0, 1);        /* Compatible with clean-admin-ui --transition */
+
+  /* Optical Masking & Micro-Displacement */
+  --blur-morph: 4px;
+  --motion-shift-sm: 4px;
+  --motion-shift-md: 8px;
+  --motion-press-scale: 0.97;
+}
+
+/* Tabular numerals prevent horizontal jitter on dynamic counters, timers & prices */
+.motion-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile press feedback (compositor-safe transform only) */
+.motion-pressable {
+  transition: transform var(--motion-fast) var(--ease-out);
+  will-change: transform;
+}
+
+.motion-pressable:active:not(:disabled) {
+  transform: scale(var(--motion-press-scale));
+}
+
+/* Smooth Grid-Row Height Collapse (Pattern 5) */
+.motion-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--motion-panel) var(--ease-out),
+    opacity var(--motion-base) var(--ease-out);
+}
+
+.motion-collapse[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.motion-collapse-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* CSS-only BlurMorph entrance helper (Pattern 2) */
+@keyframes motion-blur-morph-in {
+  from {
+    opacity: 0;
+    filter: blur(var(--blur-morph));
+    transform: translate3d(0, var(--motion-shift-sm), 0);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.motion-blur-enter {
+  animation: motion-blur-morph-in var(--motion-base) var(--ease-out) both;
+}
+
+/* Strict Accessibility Fallback */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0.01ms;
+    --motion-base: var(--motion-reduced);
+    --motion-layout: 0.01ms;
+    --motion-panel: 0.01ms;
+    --blur-morph: 0px;
+    --motion-shift-sm: 0px;
+    --motion-shift-md: 0px;
+    --motion-press-scale: 1;
+  }
+
+  .motion-pressable,
+  .motion-collapse {
+    transition-duration: var(--motion-reduced);
+    will-change: auto;
+  }
+
+  .motion-blur-enter {
+    animation-duration: var(--motion-reduced);
+  }
+}
